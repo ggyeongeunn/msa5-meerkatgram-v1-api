@@ -1,6 +1,7 @@
 package com.meerkatgram.v1.global.error;
 
 import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
+import com.meerkatgram.v1.global.error.custom.BusinessException;
 import com.meerkatgram.v1.global.response.GlobalResponseDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -12,13 +13,31 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MultipartException;
 
-//  --------------------------------
-// 유효성 관련 핸들링
-//  --------------------------------
-
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    /**
+     * Meerkatgram 커스텀 예외 처리
+     * @param e BusinessException
+     * @return 응답
+     */
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<GlobalResponseDTO<Void>> handle(BusinessException e) {
+        // 서버의 문제(5XX)는 운영 설정의 로그에 남겨야 한다.
+        if(e.getCustomErrorCode().getHttpStatus().is5xxServerError()) {
+            log.error(e.getMessage(), e);
+        } else {
+            log.debug(e.getMessage(), e);
+        }
+
+        return ResponseEntity
+            .status(e.getCustomErrorCode().getHttpStatus())
+            .body(GlobalResponseDTO.error(e.getCustomErrorCode()));
+    }
+
+    //  --------------------------------
+    // 유효성 관련 핸들링
+    //  --------------------------------
     @ExceptionHandler({
         MethodArgumentNotValidException.class,      // @RequsetBody DTO객체 내에서 유효성 체크 예외가 발생했을 때 사용
         HandlerMethodValidationException.class,     // @PathVariable @RequestParam 에서 선언한 제약조건들을 위반했을 때 사용
@@ -34,5 +53,16 @@ public class GlobalExceptionHandler {
             .status(CustomErrorCode.INVALID_PARAMETER_ERROR.getHttpStatus())
             .body(GlobalResponseDTO.error(CustomErrorCode.INVALID_PARAMETER_ERROR));
 
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<GlobalResponseDTO<Void>> otherHandle(Exception e) {
+        // overloading?
+        // annotation에 작성된 exception을 처리?
+        log.error(e.getMessage(), e);
+
+        return ResponseEntity
+            .status(CustomErrorCode.SYSTEM_ERROR.getHttpStatus())
+            .body(GlobalResponseDTO.error(CustomErrorCode.SYSTEM_ERROR));
     }
 }
