@@ -7,6 +7,21 @@
         <id property="id" column="id" />
     </resultMap>
 
+    <!--
+        조인 결과 맵핑 : Post 컬럼은 자동 맵핑,
+        Author 컬럼은 'author_' 접두사를 이용해서 맵핑
+     -->
+    <resultMap id="postWithAuthor" type="com.meerkatgram.v1.domain.post.entity.PostWithAuthor" autoMapping="true">
+        <!--   PK 선언   -->
+        <id property="id" column="id" />
+        <!--   특정 객체 안 객체 생성 시 automapping 안 됨   -->
+        <association property="author" javaType="com.meerkatgram.v1.domain.post.entity.Author">
+            <id property="id" column="author_id" />
+            <result property="nickname" column="author_nickname" />
+            <result property="profile" column="author_profile" />
+        </association>
+    </resultMap>
+
     <select id="pagination" resultMap="postResultMap">
         SELECT
             id
@@ -17,4 +32,24 @@
         ORDER BY created_at DESC, id DESC
         LIMIT #{offset}, #{limit}
     </select>
+    <select id="findWithAuthorById" resultMap="postWithAuthor">
+        SELECT
+            posts.id
+             , posts.user_id
+             , posts.content
+             , posts.image
+             , posts.created_at
+             , posts.updated_at
+             , posts.deleted_at
+             , users.id AS author_id
+             , users.nickname AS author_nickname
+             , users.`profile` AS author_profile
+        FROM posts
+             JOIN users
+                  ON posts.user_id = users.id
+        WHERE
+            posts.id = #{id}
+            AND posts.deleted_at IS NULL
+    </select>
+
 </mapper>
