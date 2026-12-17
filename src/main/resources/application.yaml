@@ -58,3 +58,8 @@ jwt:
 cors:
   allowed-origins:
     - http://localhost:5173   # 값을 여러 개 지정할 때 사용하는 문법
+
+# Cookie
+cookie:
+  secure: false
+  refresh-token-name: refresh-token
