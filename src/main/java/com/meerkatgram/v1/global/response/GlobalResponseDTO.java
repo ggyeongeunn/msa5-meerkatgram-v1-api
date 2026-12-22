@@ -9,9 +9,14 @@ public record GlobalResponseDTO<T>(
 ) {
     private static final String SUCCESS_CODE = "00";
     private static final String SUCCESS_MESSAGE = "SUCCESS";
+
     // 정적 팩토리 메서드
     public static <T> GlobalResponseDTO<T> success(T payload) {
         return new GlobalResponseDTO<>(SUCCESS_CODE, SUCCESS_MESSAGE, payload);
+    }
+
+    public static GlobalResponseDTO<Void> success() {
+        return success(null);
     }
 
     public static GlobalResponseDTO<Void> error(CustomErrorCode customErrorCode) {
