@@ -45,6 +45,61 @@
             deleted_at is NULL
           AND id = #{id}
     </select>
+
+    <select id="findByEmailWithDeleted" resultMap="userResultMap">
+        SELECT
+            id
+             , email
+             , password
+             , nickname
+             , provider
+             , role
+             , profile
+             , refresh_token
+             , is_withdraw
+             , withdrawn_at
+             , created_at
+             , updated_at
+             , deleted_at
+        FROM users
+        WHERE
+            email = #{email}
+    </select>
+
+    <select id="findByNicknameWithDeleted" resultMap="userResultMap">
+        SELECT
+            id
+             , email
+             , password
+             , nickname
+             , provider
+             , role
+             , profile
+             , refresh_token
+             , is_withdraw
+             , withdrawn_at
+             , created_at
+             , updated_at
+             , deleted_at
+        FROM users
+        WHERE
+            nickname = #{nickname}
+    </select>
+
+    <!--
+        - useGeneratedKeys : DB 자동 생성 키 기능 사용 여부 속성
+        - keyProperty : DB에서 생성된 PK값을 세팅할 entity 객체의 필드 명
+     -->
+    <insert
+        id="insert"
+        parameterType="com.meerkatgram.v1.domain.user.entity.User"
+        useGeneratedKeys="true"
+        keyProperty="id"
+    >
+        INSERT INTO users(email, password, nickname, provider, role, profile, is_withdraw, created_at, updated_at)
+        VALUES (#{email}, #{password}, #{nickname}, #{provider}, #{role}, #{profile}, #{isWithdraw}, NOW(), NOW())
+    </insert>
+
     <!-- id -> UserMapper 에 있는 추상 메서드명과 일치 -->
     <update id="updateRefreshToken">
         UPDATE users
